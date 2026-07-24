@@ -84,17 +84,47 @@ def get_woocommerce_order_shipment_trackings(doc: str):
 	return []
 
 
+# @frappe.whitelist()
+# def update_woocommerce_order_shipment_trackings(doc: str, shipment_trackings: str):
+# 	"""
+# 	Updates the shipment tracking details of a specific WooCommerce order.
+# 	"""
+# 	frappe.log_error("sss",shipment_trackings)
+	
+# 	doc = frappe._dict(json.loads(doc))
+# 	if doc.woocommerce_server and doc.woocommerce_id:
+# 		wc_order = get_woocommerce_order(doc.woocommerce_server, doc.woocommerce_id)
+# 	wc_order.shipment_trackings = json.dumps(shipment_trackings)
+# 	wc_order.save()
+# 	return wc_order.shipment_trackings
+
 @frappe.whitelist()
-def update_woocommerce_order_shipment_trackings(doc: str, shipment_trackings: list):
-	"""
-	Updates the shipment tracking details of a specific WooCommerce order.
-	"""
-	doc = frappe._dict(json.loads(doc))
-	if doc.woocommerce_server and doc.woocommerce_id:
-		wc_order = get_woocommerce_order(doc.woocommerce_server, doc.woocommerce_id)
-	wc_order.shipment_trackings = json.dumps(shipment_trackings)
-	wc_order.save()
-	return wc_order.shipment_trackings
+def update_woocommerce_order_shipment_trackings(doc: str, shipment_trackings: str):
+
+    doc = frappe._dict(json.loads(doc))
+
+    if isinstance(shipment_trackings, str):
+        shipment_trackings = json.loads(shipment_trackings)
+
+    # Ensure every row is dict not string
+    cleaned_trackings = []
+
+    for tracking in shipment_trackings:
+        if isinstance(tracking, str):
+            tracking = json.loads(tracking)
+
+        cleaned_trackings.append(tracking)
+
+    if doc.woocommerce_server and doc.woocommerce_id:
+        wc_order = get_woocommerce_order(
+            doc.woocommerce_server,
+            doc.woocommerce_id
+        )
+
+        wc_order.shipment_trackings = json.dumps(cleaned_trackings)
+        wc_order.save()
+
+    return wc_order.shipment_trackings
 
 
 def get_woocommerce_order(woocommerce_server, woocommerce_id):

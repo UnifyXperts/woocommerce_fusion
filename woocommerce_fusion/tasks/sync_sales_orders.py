@@ -1141,3 +1141,11 @@ def get_addresses_linking_to(doctype, docname, fields=None):
 			["Dynamic Link", "link_name", "=", docname],
 		],
 	)
+
+
+
+def sales_order_sync_wrapper(doc, method=None):
+    run_sales_order_sync(
+        woocommerce_order_name=doc.name,
+        woocommerce_order=doc
+    )
