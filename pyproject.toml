@@ -56,3 +56,8 @@ typing-modules = ["frappe.types.DF"]
 quote-style = "double"
 indent-style = "tab"
 docstring-code-format = true
+
+
+[tool.bench.frappe-dependencies]
+# Adjust these versions depending on if your dev/staging server is running Frappe v14, v15, or v16
+frappe = ">=15.0.0,<17.0.0"
