@@ -9,7 +9,10 @@ from frappe.utils import get_datetime
 from frappe.utils.data import cstr, now
 from jsonpath_ng.ext import parse
 
-from woocommerce_fusion.exceptions import SyncDisabledError, WooCommerceOrderNotFoundError
+from woocommerce_fusion.exceptions import (
+	SyncDisabledError,
+	WooCommerceOrderNotFoundError,
+)
 from woocommerce_fusion.tasks.sync import SynchroniseWooCommerce
 from woocommerce_fusion.tasks.sync_items import run_item_sync
 from woocommerce_fusion.woocommerce.doctype.woocommerce_order.woocommerce_order import (
@@ -23,7 +26,12 @@ from woocommerce_fusion.woocommerce.woocommerce_api import (
 
 
 def run_sales_order_sync_from_hook(doc, method):
-	if doc.doctype == "Sales Order" and not doc.flags.get("created_by_sync", None) and doc.woocommerce_server:
+	if (
+		doc.doctype == "Sales Order"
+		and not doc.flags.get("created_by_sync", None)
+		and doc.woocommerce_server
+		and frappe.get_cached_doc("WooCommerce Server", doc.woocommerce_server).enable_sync
+	):
 		frappe.enqueue(run_sales_order_sync, queue="long", sales_order_name=doc.name)
 
 
@@ -575,13 +583,21 @@ class SynchroniseSalesOrder(SynchroniseWooCommerce):
 			# Create Customer
 			customer = frappe.new_doc("Customer")
 			customer.woocommerce_identifier = customer_identifier
-			customer.customer_type = "Company" if company_name else "Individual"
+
+			if company_name:
+				if company_name.lower() in ["private", "pvt"]:
+					customer.customer_type = "Individual"
+				else:
+					customer.customer_type = "Company"
+			else:
+				customer.customer_type = "Individual"
+
 			customer.woocommerce_is_guest = is_guest
 		else:
 			# Edit Customer
 			customer = frappe.get_doc("Customer", existing_customer)
 
-		customer.customer_name = company_name if company_name else individual_name
+		customer.customer_name = company_name if customer.customer_type == "Company" else individual_name
 		customer.woocommerce_identifier = customer_identifier
 
 		# Check if vat_id exists in raw_billing_data and is a valid string
