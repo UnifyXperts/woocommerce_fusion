@@ -515,6 +515,10 @@ class SynchroniseItem(SynchroniseWooCommerce):
 					jsonpath_expr = parse(map.woocommerce_field_name)
 					woocommerce_product_field_matches = jsonpath_expr.find(woocommerce_product_dict)
 
+					if not woocommerce_product_field_matches:   # if woocommerce_product_field_matches is empty
+						# continue because if its empty crashes whole sync
+						continue
+
 					setattr(item, erpnext_item_field_name[0], woocommerce_product_field_matches[0].value)
 					item_dirty = True
 		return item_dirty, item
