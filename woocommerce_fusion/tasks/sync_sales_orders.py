@@ -996,7 +996,7 @@ def get_list_of_wc_orders(
 	if not any([date_time_from, sales_order]):
 		raise ValueError("At least one of date_time_from or sales_order parameters are required")
 
-	wc_records_per_page_limit = 100
+	wc_records_per_page_limit = 25
 	page_length = wc_records_per_page_limit
 	new_results = True
 	start = 0
